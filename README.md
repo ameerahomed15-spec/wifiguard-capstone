@@ -1,6 +1,6 @@
 # LoFi: Wi-Fi Sensing Dataset for Localization \& Tracing with ESP32-S3
 
-**Article:** Zijian Zhao, Tingwei Chen, Fanyi Meng, Zhijie Cai, Hang Li, Xiaoyang Li, Guangxu Zhu\*, “[LoFi: Vision-Aided Label Generator for Wi-Fi Localization and Tracking](https://arxiv.org/abs/2412.05074)”, IEEE Globecom GenAI NGN Workshop 2025
+**Article:** Zijian Zhao, Tingwei Chen, Fanyi Meng, Zhijie Cai, Hang Li, Xiaoyang Li, Guangxu Zhu\*, “[LoFi: Vision-Aided Label Generator for Wi-Fi Localization and Tracking](https://ieeexplore.ieee.org/author/37089322692)”, IEEE Globecom GenAI NGN Workshop 2025
 
 **Notice:** We have uploaded our dataset ([RS2002/LoFi · Datasets at Hugging Face](https://huggingface.co/datasets/RS2002/LoFi)) to Hugging Face.
 
@@ -69,11 +69,16 @@ We obtain ``wiloc.pkl`` by running  ``./data/data_process_example/combine_csi_cv
 ## 5. Reference
 
 ```
-@article{zhao2024lofi,
-  title={LoFi: Vision-Aided Label Generator for Wi-Fi Localization and Tracking},
+@INPROCEEDINGS{11590894,
   author={Zhao, Zijian and Chen, Tingwei and Meng, Fanyi and Cai, Zhijie and Li, Hang and Li, Xiaoyang and Zhu, Guangxu},
-  journal={arXiv preprint arXiv:2412.05074},
-  year={2024}
-}
+  booktitle={2025 IEEE Globecom Workshops (GC Wkshps)}, 
+  title={LoFi: Vision-Aided Label Generator for Wi-Fi Localization and Tracking}, 
+  year={2025},
+  volume={},
+  number={},
+  pages={1664-1669},
+  keywords={Wireless fidelity;Location awareness;Modeling;Printing;Labeling;Tracking;Conferences;Visual systems;Equations;Cameras;Wi-Fi Sensing;Wi-Fi Tracking;Wi-Fi Localization;Multi-Modal;Channel Statement Information (CSI)},
+  doi={10.1109/GCWkshps68340.2025.11590894}}
+
 ```
 
