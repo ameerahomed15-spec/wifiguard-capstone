@@ -1,6 +1,6 @@
 # LoFi: Wi-Fi Sensing Dataset for Localization \& Tracing with ESP32-S3
 
-**Article:** Zijian Zhao, Tingwei Chen, Fanyi Meng, Zhijie Cai, Hang Li, Xiaoyang Li, Guangxu Zhu\*, “[LoFi: Vision-Aided Label Generator for Wi-Fi Localization and Tracking](https://ieeexplore.ieee.org/author/37089322692)”, IEEE Globecom GenAI NGN Workshop 2025
+**Article:** Zijian Zhao, Tingwei Chen, Fanyi Meng, Zhijie Cai, Hang Li, Xiaoyang Li, Guangxu Zhu\*, “[LoFi: Vision-Aided Label Generator for Wi-Fi Localization and Tracking](https://ieeexplore.ieee.org/document/11590894)”, IEEE Globecom GenAI NGN Workshop 2025
 
 **Notice:** We have uploaded our dataset ([RS2002/LoFi · Datasets at Hugging Face](https://huggingface.co/datasets/RS2002/LoFi)) to Hugging Face.
 
