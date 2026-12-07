@@ -9,7 +9,7 @@ spot they are nearest, using Wi-Fi signals only: no camera. Live result: 75% cor
 
 ## What's in this repo
 
-- **`wall-hacks-source.zip`**: full project source code (setup scripts, presence dashboard,
+- **`wall-hacks-source/`**: full project source code (setup scripts, presence dashboard,
   our server and KNN classifier, website, simulator, ML scripts, final report). See the README inside.
 - **Model comparison on the LoFi dataset** (80/20 train/test split):
 
@@ -25,4 +25,4 @@ spot they are nearest, using Wi-Fi signals only: no camera. Live result: 75% cor
 The `data`, `img`, `network_examples` and `data_process_example` folders come from the
 **LoFi dataset** by Zhao et al., "LoFi: Vision-Aided Label Generator for Wi-Fi Localization
 and Tracking," IEEE Globecom Workshops 2025 (https://github.com/RS2002/LoFi). We used their
-data with are data to train and compare our models.
+data to train and compare our models.
