@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is anyone here?</title>
+<style>
+/* ---------- look: dark navy, cyan = "you", board colours match their LEDs ---------- */
+:root { --bg:#0b0e19; --panel:#121728; --line:rgba(160,175,210,.18); --ink:#eef1f8; --ink2:#9aa3b8; --ink3:#5d6680; --you:#38e1ff; --rec:#ffb547; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 -apple-system, "Segoe UI", Inter, sans-serif; }
+main { max-width:1200px; margin:0 auto; padding:32px 24px; }
+header { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+h1 { margin:0; font-size:44px; letter-spacing:-.03em; }
+h1 span, #answer.here { color:var(--you); }
+#answer { font-size:34px; font-weight:700; text-align:right; color:var(--ink2); }
+#detail { display:block; font:14px ui-monospace, Menlo, monospace; color:var(--ink2); text-align:right; }
+#map { width:100%; aspect-ratio:3/2; background:var(--panel); border:1px solid var(--line); border-radius:16px; display:block; touch-action:none; }
+.bar { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+button { background:#1a2036; color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:10px 16px; font:inherit; cursor:pointer; }
+button.on { border-color:var(--you); color:var(--you); }
+button.rec { border-color:var(--rec); color:var(--rec); }
+button small { display:block; font-size:11px; color:var(--ink3); }
+#hint { color:var(--ink2); font-size:14px; flex:1; min-width:240px; }
+#overlay { position:fixed; inset:0; background:rgba(11,14,25,.88); display:none; align-items:center; justify-content:center; text-align:center; }
+#overlay.on { display:flex; }
+#overlay b { display:block; font-size:120px; color:var(--rec); font-variant-numeric:tabular-nums; }
+#overlay span { font-size:28px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Is anyone <span>here</span>?</h1>
+    <div><div id="answer">–</div><span id="detail">connecting…</span></div>
+  </header>
+  <canvas id="map"></canvas>
+  <div class="bar">
+    <button id="m-live" class="on">Live</button>
+    <button id="m-place">Place boards</button>
+    <button id="m-spots">Add spots</button>
+    <a href="/wallhacks/" style="color:var(--you);font-size:14px;margin-left:auto">Open A&amp;T Wall Hacks view →</a>
+    <span id="hint"></span>
+  </div>
+  <div class="bar" id="recbar"></div>
+</main>
+<div id="overlay"><div><b id="ov-n"></b><span id="ov-t"></span></div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const COLORS = { R: "#eef1f8", 1: "#ff5a5a", 2: "#3ddc84", 3: "#5b8cff" };
+let S = null;                 // latest message from the server
+let mode = "live";            // live | place | spots
+const dot = { x: null, y: null, a: 0 };   // the estimate of you, eased for smooth movement
+
+/* ---------- 1. live updates from server.py ---------- */
+new EventSource("/stream").onmessage = e => { S = JSON.parse(e.data); showAnswer(); showRecordButtons(); };
+
+function showAnswer() {
+  const a = S.answer;
+  if (S.status !== "ok" || !a) {
+    $("#answer").textContent = S.status === "recording" ? "Recording…" : "–"; $("#answer").className = "";
+    $("#detail").textContent = S.status; return;
+  }
+  $("#answer").textContent = a.here ? "Someone here" : "Nobody here";
+  $("#answer").className = a.here ? "here" : "";
+  $("#detail").textContent = (a.here && a.name ? `near ${a.name} · ` : "") + `${Math.round(100 * a.sure)}% sure`;
+}
+
+/* ---------- 2. drawing the map (room in metres -> pixels) ---------- */
+const cv = $("#map"), ctx = cv.getContext("2d");
+let scale = 1, ox = 0, oy = 0;
+function fit() {
+  const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio;
+  if (!S) return;
+  const [L, W] = S.room, pad = 40 * devicePixelRatio;
+  scale = Math.min((cv.width - 2 * pad) / L, (cv.height - 2 * pad) / W);
+  ox = (cv.width - L * scale) / 2; oy = (cv.height - W * scale) / 2;
+}
+const toPx = ([x, y]) => [ox + x * scale, oy + y * scale];
+const toM = (px, py) => [(px - ox) / scale, (py - oy) / scale];
+addEventListener("resize", fit);
+
+function draw() {
+  requestAnimationFrame(draw);
+  if (!S) return;
+  if (cv.width !== Math.round(cv.getBoundingClientRect().width * devicePixelRatio)) fit();
+  if (!scale || scale === 1) fit();
+  const d = devicePixelRatio, [L, W] = S.room, st = S.setup;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // room outline + 1 m grid
+  ctx.strokeStyle = "rgba(160,175,210,.08)"; ctx.lineWidth = 1;
+  for (let x = 1; x < L; x++) { ctx.beginPath(); ctx.moveTo(...toPx([x, 0])); ctx.lineTo(...toPx([x, W])); ctx.stroke(); }
+  for (let y = 1; y < W; y++) { ctx.beginPath(); ctx.moveTo(...toPx([0, y])); ctx.lineTo(...toPx([L, y])); ctx.stroke(); }
+  ctx.strokeStyle = "rgba(160,175,210,.35)"; ctx.lineWidth = 2 * d; ctx.strokeRect(ox, oy, L * scale, W * scale);
+  // links: thin when quiet, thick and bright when something moves through them
+  const pos = id => id === "R" ? st.router : st.boards[id];
+  for (const [name, m] of Object.entries(S.motion || {})) {
+    const [a, b] = name.split(">"); if (!pos(a) || !pos(b)) continue;
+    const [x1, y1] = toPx(pos(a)), [x2, y2] = toPx(pos(b));
+    const g = ctx.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, COLORS[a]); g.addColorStop(1, COLORS[b]);
+    ctx.strokeStyle = g; ctx.globalAlpha = 0.25 + 0.75 * m; ctx.lineWidth = (1 + 7 * m) * d;
+    ctx.shadowColor = COLORS[b]; ctx.shadowBlur = 18 * m * d;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  // spots (dashed circles)
+  ctx.font = `${12 * d}px -apple-system, sans-serif`; ctx.textAlign = "center";
+  for (const sp of Object.values(st.spots)) {
+    const [x, y] = toPx([sp.x, sp.y]);
+    ctx.setLineDash([4 * d, 4 * d]); ctx.strokeStyle = "#9aa3b8"; ctx.lineWidth = 1.5 * d;
+    ctx.beginPath(); ctx.arc(x, y, 18 * d, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#9aa3b8"; ctx.fillText(sp.name, x, y + 34 * d);
+  }
+  // the estimate of you: a glowing cyan dot, eased toward the target
+  const a = S.answer, show = S.status === "ok" && a && a.here && a.pos;
+  if (show) { const [tx, ty] = toPx(a.pos); dot.x = dot.x == null ? tx : dot.x + (tx - dot.x) * 0.1; dot.y = dot.y == null ? ty : dot.y + (ty - dot.y) * 0.1; }
+  dot.a += ((show ? 1 : 0) - dot.a) * 0.1;
+  if (dot.a > 0.01 && dot.x != null) {
+    ctx.globalAlpha = dot.a;
+    const glow = ctx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, 70 * d);
+    glow.addColorStop(0, "rgba(56,225,255,.5)"); glow.addColorStop(1, "rgba(56,225,255,0)");
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(dot.x, dot.y, 70 * d, 0, 7); ctx.fill();
+    ctx.fillStyle = "#38e1ff"; ctx.beginPath(); ctx.arc(dot.x, dot.y, 11 * d, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  }
+  // router (square) and boards (circles in their LED colour)
+  const nodes = [["R", st.router], ...Object.entries(st.boards)];
+  for (const [id, p] of nodes) {
+    const [x, y] = toPx(p), r = 14 * d;
+    ctx.fillStyle = "#0b0e19"; ctx.strokeStyle = COLORS[id]; ctx.lineWidth = 2.5 * d;
+    ctx.beginPath(); id === "R" ? ctx.roundRect(x - r, y - r, 2 * r, 2 * r, 5 * d) : ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = COLORS[id]; ctx.font = `600 ${13 * d}px -apple-system, sans-serif`; ctx.textBaseline = "middle"; ctx.fillText(id, x, y + 1);
+    ctx.textBaseline = "alphabetic";
+  }
+}
+draw();
+
+/* ---------- 3. modes: drag boards, click to add spots ---------- */
+const HINTS = { live: "Walk around: the lines you cross light up.",
+  place: "Drag R, 1, 2, 3 to where they really are in the room.",
+  spots: "Click the map where someone would stand or sit (3-4 spots), then record below." };
+function setMode(m) { mode = m; ["live", "place", "spots"].forEach(k => $("#m-" + k).classList.toggle("on", k === m)); $("#hint").textContent = HINTS[m]; }
+["live", "place", "spots"].forEach(k => $("#m-" + k).onclick = () => setMode(k)); setMode("live");
+
+let drag = null;
+const evM = e => { const r = cv.getBoundingClientRect(); return toM((e.clientX - r.left) * devicePixelRatio, (e.clientY - r.top) * devicePixelRatio); };
+cv.addEventListener("pointerdown", e => {
+  if (!S) return;
+  const [mx, my] = evM(e);
+  if (mode === "place") {
+    const st = S.setup, all = [["R", st.router], ...Object.entries(st.boards)];
+    for (const [id, p] of all) if (Math.hypot(p[0] - mx, p[1] - my) < 0.5) { drag = id; cv.setPointerCapture(e.pointerId); }
+  } else if (mode === "spots") post("/api/spot", { x: +mx.toFixed(2), y: +my.toFixed(2) });
+});
+cv.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const [L, W] = S.room, [mx, my] = evM(e), p = [Math.max(0, Math.min(L, mx)), Math.max(0, Math.min(W, my))];
+  if (drag === "R") S.setup.router = p; else S.setup.boards[drag] = p;
+});
+cv.addEventListener("pointerup", () => { if (drag) { drag = null; post("/api/layout", { router: S.setup.router, boards: S.setup.boards }); } });
+
+/* ---------- 4. recording: the empty room, then each spot ---------- */
+const post = (url, body) => fetch(url, { method: "POST", body: JSON.stringify(body) });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let busy = false, lastButtons = "";
+function showRecordButtons() {
+  const sig = JSON.stringify([S.setup.spots, S.counts, busy]); if (sig === lastButtons) return; lastButtons = sig;
+  const bar = $("#recbar"); bar.innerHTML = "";
+  const add = (html, cls, fn) => { const b = document.createElement("button"); b.innerHTML = html; b.className = cls; b.onclick = fn; bar.appendChild(b); };
+  const n = l => S.counts[l] ? `${S.counts[l]} recorded` : "not recorded";
+  add(`Empty room<small>${n("empty")}</small>`, "rec", () => record("empty", "Leave the room", 10, 30));
+  for (const [id, sp] of Object.entries(S.setup.spots))
+    add(`${sp.name}<small>${n(id)}</small>`, "rec", () => record(id, `Go to ${sp.name}: stand, sit, move naturally`, 5, 15));
+  add("Clear all", "", () => { if (!busy && confirm("Forget all recordings and spots?")) post("/api/clear", {}); });
+}
+async function record(label, what, lead, secs) {
+  if (busy) return; busy = true; const ov = $("#overlay"); ov.classList.add("on");
+  for (let i = lead; i > 0; i--) { $("#ov-n").textContent = i; $("#ov-t").textContent = what; await sleep(1000); }
+  await post("/api/record", { label, seconds: secs });
+  for (let i = secs; i > 0; i--) { $("#ov-n").textContent = i; $("#ov-t").textContent = "Recording · " + what; await sleep(1000); }
+  ov.classList.remove("on"); busy = false; lastButtons = "";
+}
+</script>
+</body>
+</html>

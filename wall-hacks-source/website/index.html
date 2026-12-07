@@ -1,0 +1,384 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>A&amp;T Wall Hacks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: project site in the dashboard's own console look. Live demo is the hero, then How it works (icon pipeline), Results (dot plot), Team, Next steps. Single dark theme on purpose: it matches the thermal dashboard. */
+:root{
+  --ink:#0d141c;      /* page ground */
+  --panel:#141e29;    /* raised surfaces */
+  --line:#24323f;     /* hairlines */
+  --fg:#e6edf3;       /* text */
+  --muted:#8a9bab;    /* secondary text */
+  --gold:#fdb927;     /* A&T gold, the accent */
+  --blue:#2f7fd3;     /* A&T blue, secondary */
+  --train:#ff8a3d;    /* training-only path */
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--ink);color:var(--fg)}
+body{font-family:var(--f-body);font-size:16px;line-height:1.55;padding-inline:clamp(16px,4vw,40px);padding-block:0 48px}
+a{color:var(--gold)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* nav */
+nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding-block:18px;border-bottom:1px solid var(--line)}
+.mark{font:700 22px/1 var(--f-display);letter-spacing:.03em;text-decoration:none;color:var(--fg)}
+.mark span{color:var(--gold)}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0}
+nav ul a{font:600 14px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-decoration:none}
+nav ul a:hover{color:var(--fg)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 48px;align-items:end;padding-block:48px 28px}
+@media (max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{font:600 13px var(--f-display);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+h1{font:700 clamp(40px,6.4vw,76px)/.95 var(--f-display);letter-spacing:.01em;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--gold)}
+.lede{font-size:clamp(17px,1.6vw,19px);color:var(--fg);margin:0 0 14px;max-width:46ch}
+.byline{font:13px var(--f-mono);color:var(--muted);margin:0}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--f-mono);padding:9px 14px;border-radius:7px;text-decoration:none;border:1px solid var(--line);color:var(--fg)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.btn:hover{border-color:var(--gold)}
+
+.console{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.console-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;padding:9px 14px;border-bottom:1px solid var(--line);font:12px var(--f-mono);color:var(--muted)}
+.console-bar b{color:var(--fg);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:7px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+iframe{display:block;width:100%;height:900px;border:0;background:var(--ink)}
+.caption{font-size:13px;color:var(--muted);margin:10px 2px 0}
+
+/* sections */
+section{padding-block:72px 0}
+.sh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px 48px;align-items:end;margin-bottom:32px}
+@media (max-width:820px){.sh{grid-template-columns:minmax(0,1fr)}}
+h2{font:700 clamp(32px,4vw,46px)/1 var(--f-display);margin:0;text-wrap:balance}
+.sh p{margin:0;color:var(--muted);max-width:62ch}
+
+/* numbers strip */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);margin-top:56px}
+@media (max-width:720px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.num{padding:18px 16px;border-right:1px solid var(--line);min-width:0}
+.num:last-child{border-right:0}
+@media (max-width:720px){.num:nth-child(2){border-right:0}.num:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.num strong{display:block;font:500 clamp(26px,3vw,34px)/1.1 var(--f-mono);font-variant-numeric:tabular-nums;color:var(--gold)}
+.num span{font-size:13px;color:var(--muted)}
+
+/* problem */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}
+@media (max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.two p{margin:0 0 14px;max-width:62ch}
+.vs{display:grid;gap:10px}
+.vs div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vs dt{font:600 13px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.vs dd{margin:0}
+.vs .us dt{color:var(--gold)}
+
+/* pipeline */
+.lane{margin-bottom:28px}
+.lane-label{font:600 14px var(--f-display);letter-spacing:.16em;text-transform:uppercase;margin:0 0 16px;display:flex;align-items:center;gap:10px}
+.lane-label.run{color:var(--gold)}
+.lane-label.trn{color:var(--train)}
+.flow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0;list-style:none;margin:0;padding:0}
+.flow li{position:relative;text-align:center;padding:0 6px}
+.flow li+li::before{content:"";position:absolute;top:31px;left:calc(-50% + 40px);right:calc(50% + 40px);border-top:2px solid var(--muted)}
+.flow li+li::after{content:"";position:absolute;top:26px;right:calc(50% + 36px);border:6px solid transparent;border-left:8px solid var(--muted)}
+.trn-flow li+li::before{border-top:2px dashed var(--train)}
+.trn-flow li+li::after{border-left-color:var(--train)}
+.ic{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;background:var(--panel);border:1.5px solid var(--line)}
+.ic svg{width:30px;height:30px;fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic.key{background:var(--gold);border-color:var(--gold)}
+.ic.key svg{stroke:#1a1300}
+.trn-flow .ic{border:2px dashed var(--train);background:transparent}
+.trn-flow .ic svg{stroke:var(--train)}
+.flow h3{font:600 17px/1.15 var(--f-display);letter-spacing:.02em;margin:0 0 3px}
+.flow p{font-size:13px;color:var(--muted);margin:0;line-height:1.35}
+.flow .tag{font:11px var(--f-mono);color:var(--muted);display:block;margin-top:4px}
+@media (max-width:820px){
+  .flow{grid-template-columns:minmax(0,1fr);gap:22px}
+  .flow li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 16px;text-align:left;align-items:center;padding:0}
+  .flow li .ic{margin:0;grid-row:span 3}
+  .flow li+li::before{top:-22px;bottom:auto;left:31px;right:auto;height:22px;border-top:0;border-left:2px solid var(--muted)}
+  .trn-flow li+li::before{border-left:2px dashed var(--train)}
+  .flow li+li::after{display:none}
+}
+.note{font-size:13px;color:var(--muted);border-left:2px solid var(--train);padding-left:12px;margin:0;max-width:70ch}
+
+/* results */
+.results{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+@media (max-width:900px){.results{grid-template-columns:minmax(0,1fr)}}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 10px}
+.chart h3{font:600 17px var(--f-display);margin:0 0 2px}
+.chart .sub{font-size:13px;color:var(--muted);margin:0 0 10px}
+.chart-scroll{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:420px;height:auto}
+.chart svg text{font-family:var(--f-mono);fill:var(--muted)}
+.chart svg .lbl{font-family:var(--f-display);font-size:15px;font-weight:600;fill:var(--fg)}
+.chart svg .lbl.pick{fill:var(--gold)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 18px;font:12px var(--f-mono);color:var(--muted);padding:8px 2px 4px}
+.lgd span{display:inline-flex;align-items:center;gap:7px}
+.lgd i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.findings{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.findings li{padding:16px 0;border-bottom:1px solid var(--line)}
+.findings li:first-child{padding-top:0}
+.findings b{display:block;font:600 19px/1.2 var(--f-display);letter-spacing:.01em;margin-bottom:4px}
+.findings span{color:var(--muted);font-size:15px}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+@media (max-width:820px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.team{grid-template-columns:minmax(0,1fr)}}
+.person{padding:20px 16px 20px 0;border-bottom:1px solid var(--line);min-width:0}
+.person h3{font:600 22px/1.1 var(--f-display);margin:0 0 4px}
+.person p{margin:0;font-size:14px;color:var(--muted)}
+.person .initials{font:500 12px var(--f-mono);color:var(--gold);display:block;margin-bottom:12px}
+
+/* next + privacy */
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:820px){.next{grid-template-columns:minmax(0,1fr)}}
+.next div{min-width:0}
+.next h3{font:600 14px var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.next ul{margin:0;padding-left:18px;color:var(--fg)}
+.next li{margin-bottom:6px}
+.privacy{margin-top:40px;padding:20px 22px;border:1px solid var(--gold);border-radius:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.privacy svg{width:34px;height:34px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.privacy p{margin:0}
+.privacy b{font-family:var(--f-display);font-size:19px;letter-spacing:.02em}
+
+/* refs + footer */
+.refs{margin:0;padding-left:22px;font-size:14px;color:var(--muted);max-width:90ch}
+.refs li{margin-bottom:6px}
+.refs a{word-break:break-word}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;font:13px var(--f-mono);color:var(--muted)}
+footer a{color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.live i{animation:pulse 1.6s infinite}}
+@keyframes pulse{50%{opacity:.35}}
+</style>
+
+<div class="wrap">
+  <nav aria-label="Site">
+    <a class="mark" href="#top">A&amp;T Wall <span>Hacks</span></a>
+    <ul>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#team">Team</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="top">
+    <div>
+      <p class="eyebrow">CST 498 Senior Project · Fall 2026</p>
+      <h1>Finding people in a room with <em>Wi‑Fi alone.</em></h1>
+    </div>
+    <div>
+      <p class="lede">No cameras, nothing to wear. We read how a person's body bends the Wi‑Fi signal and turn it into a live map of where they are.</p>
+      <p class="byline">Ameer Ahomed · Jordyn Horne · Desmond Lee · Timothy Hunter</p>
+      <div class="ctas">
+        <a class="btn primary" href="#demo">Watch the demo</a>
+        <a class="btn" href="https://github.com/ameerahomed15-spec/wifiguard-capstone">View code on GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <div id="demo">
+    <div class="console">
+      <div class="console-bar">
+        <span class="live"><i></i><b>Prototype dashboard</b></span>
+        <span>Simulated walk · KNN k=20 · error matches our test results</span>
+      </div>
+      <iframe id="demoFrame" src="demo.html" title="A&amp;T Wall Hacks live dashboard demo" loading="eager"></iframe>
+    </div>
+    <p class="caption">Left: the person drawn behind the wall where the model thinks they are. Right: a top‑down map of the room; warmer colors mean more time spent there. Try Mesh, History, Pause and Reset. <a href="demo.html">Open full screen</a></p>
+  </div>
+
+  <div class="nums" aria-label="By the numbers">
+    <div class="num"><strong>213,880</strong><span>Wi‑Fi readings studied</span></div>
+    <div class="num"><strong>52</strong><span>signal channels per reading</span></div>
+    <div class="num"><strong>~0.5 ms</strong><span>to make each guess</span></div>
+    <div class="num"><strong>&lt; $50</strong><span>hardware cost per room</span></div>
+  </div>
+
+  <section id="why">
+    <div class="sh">
+      <h2>Why Wi‑Fi?</h2>
+      <p>Buildings need to know how people move through them for safety, saving energy and planning space.</p>
+    </div>
+    <div class="two">
+      <div>
+        <p>Most places track this with cameras. Cameras raise privacy concerns, need a clear line of sight, and cost a lot to install.</p>
+        <p>Wi‑Fi is already in almost every building. When someone walks through a room, their body blocks and bounces the signal in small, measurable ways. Wall Hacks teaches a computer to read those changes and work out where the person is.</p>
+      </div>
+      <dl class="vs">
+        <div><dt>Cameras</dt><dd>Record faces and video. Need a clear view. Expensive per room.</dd></div>
+        <div class="us"><dt>Wall Hacks</dt><dd>Stores only anonymous positions and times. Works through walls. One sensor under $50.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="sh">
+      <h2>How it works</h2>
+      <p>The deployed system has no camera. A camera is used only during training, to record where the person really was so the model can learn.</p>
+    </div>
+
+    <div class="lane">
+      <p class="lane-label run">Deployed system · runs live</p>
+      <ol class="flow" style="--n:5">
+        <li><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="14" width="20" height="7" rx="2"/><path d="M6.5 17.5h.01M10 17.5h.01"/><path d="M15 10a3 3 0 0 1 4 0M13 7.5a6 6 0 0 1 8 0"/><path d="M17 14v-1"/></svg></div>
+          <h3>Wi‑Fi Router</h3><p>The access point already in the room</p></li>
+        <li><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div>
+          <h3>ESP32‑S3 Sensor</h3><p>Reads the signal on 52 channels</p><span class="tag">CSI</span></li>
+        <li><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg></div>
+          <h3>Clean &amp; Scale</h3><p>Filters noise, groups readings</p></li>
+        <li><div class="ic key"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="1.7"/><circle cx="19" cy="6" r="1.7"/><circle cx="5" cy="18" r="1.7"/><circle cx="19" cy="18" r="1.7"/><path d="M6.4 7.2l3.6 3M17.6 7.2l-3.6 3M6.4 16.8l3.6-3M17.6 16.8l-3.6-3"/></svg></div>
+          <h3>KNN Model</h3><p>Averages the 20 most similar past readings</p><span class="tag">→ (x, y)</span></li>
+        <li><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M6 13l3-4 3 2 4-5"/></svg></div>
+          <h3>Flask + Dashboard</h3><p>Streams each guess to the live heat map</p></li>
+      </ol>
+    </div>
+
+    <div class="lane">
+      <p class="lane-label trn">Training only · not in the product</p>
+      <ol class="flow trn-flow" style="--n:4">
+        <li><div class="ic"><svg viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+          <h3>Webcam</h3><p>Records the true position</p></li>
+        <li><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="9" r="2.5"/><path d="M7.5 17a4.5 4.5 0 0 1 9 0"/></svg></div>
+          <h3>Vision Labeler</h3><p>Tags each reading with (x, y)</p></li>
+        <li><div class="ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+          <h3>Labeled Dataset</h3><p>213,880 readings from LoFi [1]</p></li>
+        <li><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 5a3 3 0 0 0-5.6-1.5A3 3 0 0 0 3.5 8 3.5 3.5 0 0 0 4 14.5 3.5 3.5 0 0 0 9 19a3 3 0 0 0 3-1z"/><path d="M12 5a3 3 0 0 1 5.6-1.5A3 3 0 0 1 20.5 8a3.5 3.5 0 0 1-.5 6.5A3.5 3.5 0 0 1 15 19a3 3 0 0 1-3-1z"/><path d="M12 5v13"/></svg></div>
+          <h3>Train &amp; Test</h3><p>80% to learn, 20% held back to test</p></li>
+      </ol>
+    </div>
+    <p class="note">The trained model is saved and loaded into the KNN step of the live system.</p>
+  </section>
+
+  <section id="results">
+    <div class="sh">
+      <h2>Results</h2>
+      <p>We trained three kinds of model and measured how far each guess landed from where the person really stood. Lower is better.</p>
+    </div>
+    <div class="results">
+      <figure class="chart" style="margin:0">
+        <h3>How far each method's guesses missed</h3>
+        <p class="sub">Distance from the true spot, in dataset units, on 20% test data</p>
+        <div class="chart-scroll">
+        <svg viewBox="0 0 580 260" role="img" aria-label="Dot plot of average and median miss distance for four methods. KNN: 120.1 average, 114.4 median. KNN plus phase: 129.6, 119.5. Linear model: 124.4, 123.8. SVM: 128.9, 133.0.">
+          <!-- scale: x = 170 + (v-110)*15.5  (110..135 -> 170..557.5) -->
+          <g stroke="#24323f" stroke-width="1">
+            <line x1="170" y1="20" x2="170" y2="218"/><line x1="247.5" y1="20" x2="247.5" y2="218"/>
+            <line x1="325" y1="20" x2="325" y2="218"/><line x1="402.5" y1="20" x2="402.5" y2="218"/>
+            <line x1="480" y1="20" x2="480" y2="218"/><line x1="557.5" y1="20" x2="557.5" y2="218"/>
+          </g>
+          <g font-size="12" text-anchor="middle">
+            <text x="170" y="238">110</text><text x="247.5" y="238">115</text><text x="325" y="238">120</text>
+            <text x="402.5" y="238">125</text><text x="480" y="238">130</text><text x="557.5" y="238">135</text>
+          </g>
+          <!-- rows -->
+          <g>
+            <text class="lbl pick" x="0" y="52">KNN (our pick)</text>
+            <line x1="238.2" y1="47" x2="326.6" y2="47" stroke="#fdb927" stroke-width="2" opacity=".5"/>
+            <circle cx="326.6" cy="47" r="7" fill="#fdb927"/><circle cx="238.2" cy="47" r="7" fill="#141e29" stroke="#fdb927" stroke-width="2.5"/>
+            <text x="326.6" y="32" font-size="12" text-anchor="middle" fill="#e6edf3" style="fill:#e6edf3">120.1</text>
+            <text x="238.2" y="32" font-size="12" text-anchor="middle">114.4</text>
+          </g>
+          <g>
+            <text class="lbl" x="0" y="100">KNN + phase data</text>
+            <line x1="317.3" y1="95" x2="473.8" y2="95" stroke="#8a9bab" stroke-width="2" opacity=".4"/>
+            <circle cx="473.8" cy="95" r="7" fill="#8a9bab"/><circle cx="317.3" cy="95" r="7" fill="#141e29" stroke="#8a9bab" stroke-width="2.5"/>
+            <text x="473.8" y="80" font-size="12" text-anchor="middle">129.6</text><text x="317.3" y="80" font-size="12" text-anchor="middle">119.5</text>
+          </g>
+          <g>
+            <text class="lbl" x="0" y="148">Linear model</text>
+            <line x1="383.9" y1="143" x2="393.2" y2="143" stroke="#8a9bab" stroke-width="2" opacity=".4"/>
+            <circle cx="393.2" cy="143" r="7" fill="#8a9bab"/><circle cx="383.9" cy="143" r="7" fill="#141e29" stroke="#8a9bab" stroke-width="2.5"/>
+            <text x="400" y="128" font-size="12" text-anchor="start">124.4</text><text x="377" y="128" font-size="12" text-anchor="end">123.8</text>
+          </g>
+          <g>
+            <text class="lbl" x="0" y="196">SVM model</text>
+            <line x1="463.0" y1="191" x2="526.5" y2="191" stroke="#8a9bab" stroke-width="2" opacity=".4"/>
+            <circle cx="463.0" cy="191" r="7" fill="#8a9bab"/><circle cx="526.5" cy="191" r="7" fill="#141e29" stroke="#8a9bab" stroke-width="2.5"/>
+            <text x="463.0" y="176" font-size="12" text-anchor="middle">128.9</text><text x="526.5" y="176" font-size="12" text-anchor="middle">133.0</text>
+          </g>
+        </svg>
+        </div>
+        <div class="lgd"><span><i style="background:var(--muted)"></i>average miss</span><span><i style="border:2.5px solid var(--muted)"></i>typical (median) miss</span></div>
+      </figure>
+
+      <ul class="findings">
+        <li><b>KNN wins, and the map looks real</b><span>Its guesses spread across the room like real movement. The linear model piled almost every guess in the middle, so its map showed nothing useful.</span></li>
+        <li><b>7% more accurate than our first try</b><span>Average miss dropped from 129.6 to 120.1.</span></li>
+        <li><b>Less was more</b><span>Dropping one noisy type of signal data (phase) made the results better.</span></li>
+        <li><b>Fast enough for live use</b><span>About half a millisecond per guess. Accuracy is lower near the walls, where the dataset had fewer readings.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="team">
+    <div class="sh">
+      <h2>The team</h2>
+      <p>Department of Computer Systems Technology, North Carolina A&amp;T State University. Instructor: Dr. Mulham Fawakherji.</p>
+    </div>
+    <div class="team">
+      <div class="person"><span class="initials">AA</span><h3>Ameer Ahomed</h3><p>Data collection &amp; hardware</p></div>
+      <div class="person"><span class="initials">JH</span><h3>Jordyn Horne</h3><p>Testing &amp; documentation</p></div>
+      <div class="person"><span class="initials">DL</span><h3>Desmond Lee</h3><p>Machine learning model</p></div>
+      <div class="person"><span class="initials">TH</span><h3>Timothy Hunter</h3><p>Software &amp; dashboard</p></div>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="sh">
+      <h2>What's next</h2>
+      <p>The lowest error number isn't enough on its own. The method also has to show realistic movement, which is why we chose KNN.</p>
+    </div>
+    <div class="next">
+      <div><h3>Measure</h3><ul><li>Report accuracy in real meters</li><li>Collect data in our own room</li></ul></div>
+      <div><h3>Test</h3><ul><li>Run the full system live</li><li>Test detection through walls</li></ul></div>
+      <div><h3>Grow</h3><ul><li>Track several people at once</li><li>Add more sensors per room</li></ul></div>
+    </div>
+    <div class="privacy">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p><b>Privacy first.</b> The system only saves anonymous positions and times. No video, no audio, no names.</p>
+    </div>
+  </section>
+
+  <section id="refs">
+    <div class="sh"><h2>References</h2><p>Built with Python, scikit‑learn, Flask and the ESP32‑S3.</p></div>
+    <ol class="refs">
+      <li>Zhao et al., "LoFi: Vision-Aided Label Generator for Wi-Fi Localization and Tracking," IEEE Globecom Workshops, 2025.</li>
+      <li>Cominelli et al., CSIcloak. <a href="https://github.com/seemoo-lab/csicloak">github.com/seemoo-lab/csicloak</a></li>
+      <li>Espressif Systems, ESP-CSI. <a href="https://github.com/espressif/esp-csi">github.com/espressif/esp-csi</a></li>
+      <li>Pedregosa et al., "Scikit-learn: Machine Learning in Python," JMLR 12, 2011.</li>
+    </ol>
+  </section>
+
+  <footer>
+    <span>College of Science and Technology · Fall 2026</span>
+    <a href="https://github.com/ameerahomed15-spec/wifiguard-capstone">github.com/ameerahomed15-spec/wifiguard-capstone</a>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const f = document.getElementById("demoFrame");
+  function fit(){
+    try { const d = f.contentDocument; if (d && d.body) f.style.height = d.documentElement.scrollHeight + "px"; } catch(e) {}
+  }
+  f.addEventListener("load", () => {
+    fit();
+    try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch(e) {}
+    setTimeout(fit, 600);
+  });
+  window.addEventListener("resize", fit);
+})();
+</script>
+
+</body></html>
